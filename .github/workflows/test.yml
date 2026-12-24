@@ -16,7 +16,7 @@ on:
         description: MEGAsync tag
         type: string
         required: true
-        default: v6.6.1.0_Win
+        default: v7.0.1.0_Win
 
 jobs:
   ninja-build:
@@ -44,11 +44,12 @@ jobs:
       - name: Setup sccache
         uses: mozilla-actions/sccache-action@v0.0.11
 
-      - name: Install Qt 5.15.2
+      - name: Install Qt 6.8.3
         uses: jurplel/install-qt-action@v4
         with:
-          version: 5.15.2
-          arch: win64_msvc2019_64
+          version: 6.8.3
+          arch: win64_msvc2022_64
+          modules: qtscxml qtshadertools
           cache: true
 
       - name: Apply Patches
@@ -149,11 +150,12 @@ jobs:
       - name: Setup sccache
         uses: mozilla-actions/sccache-action@v0.0.11
 
-      - name: Install Qt 5.15.2
+      - name: Install Qt 6.8.3
         uses: jurplel/install-qt-action@v4
         with:
-          version: 5.15.2
-          arch: win64_msvc2019_64
+          version: 6.8.3
+          arch: win64_msvc2022_64
+          modules: qtscxml qtshadertools
           cache: true
 
       - name: Apply Patches

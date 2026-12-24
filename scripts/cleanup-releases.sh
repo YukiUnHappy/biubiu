@@ -20,7 +20,7 @@ echo "=== cleanup (keep $KEEP) ==="
 
 victims=$(
   gh release list --limit 200 --json tagName,createdAt \
-    --jq '[.[] | select(.tagName | startswith("linux-"))] | sort_by(.createdAt) | reverse | .['"$KEEP"':]  | .[].tagName' \
+    --jq '[.[] | select(.tagName | startswith("win-"))] | sort_by(.createdAt) | reverse | .['"$KEEP"':]  | .[].tagName' \
 )
 
 if [[ -z "$victims" ]]; then

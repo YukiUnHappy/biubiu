@@ -276,10 +276,10 @@ index 0000000..b547e1c
 +_o3de_compiler_launcher()
 +unset(_o3de_compiler_launcher)
 diff --git a/cmake/modules/desktopapp_initial_configuration.cmake b/cmake/modules/desktopapp_initial_configuration.cmake
-index 72da7b3..3c9070a 100644
+index 6c8dbcf..c327018 100644
 --- a/cmake/modules/desktopapp_initial_configuration.cmake
 +++ b/cmake/modules/desktopapp_initial_configuration.cmake
-@@ -26,6 +26,6 @@ if(CMAKE_HOST_APPLE)
+@@ -23,6 +23,6 @@ if(CMAKE_HOST_APPLE)
  
  endif()
  
@@ -288,10 +288,10 @@ index 72da7b3..3c9070a 100644
      set(CMAKE_GENERATOR_TOOLSET "v143")
  endif()
 diff --git a/full_build_process.cmd b/full_build_process.cmd
-index 215dd50..ca2586d 100644
+index fe8c7e1..5adeed8 100644
 --- a/full_build_process.cmd
 +++ b/full_build_process.cmd
-@@ -116,12 +116,12 @@ IF EXIST build-x86-windows-mega (
+@@ -112,12 +112,12 @@ IF EXIST build-x86-windows-mega (
  )
  
  REM Build installers
@@ -311,10 +311,10 @@ index 215dd50..ca2586d 100644
  exit /B
  
 diff --git a/production_build.cmd b/production_build.cmd
-index b3ad269..5e1cc7f 100644
+index b6efc63..e8dddb1 100644
 --- a/production_build.cmd
 +++ b/production_build.cmd
-@@ -29,21 +29,25 @@ cmake ^
+@@ -30,21 +30,25 @@ cmake ^
  	-DCMAKE_VERBOSE_MAKEFILE="ON" ^
  	-DENABLE_DESIGN_TOKENS_IMPORTER="OFF" ^
  	-DENABLE_DESKTOP_APP_TESTS="OFF" ^
@@ -324,7 +324,7 @@ index b3ad269..5e1cc7f 100644
 +	-DCMAKE_CXX_FLAGS_RELWITHDEBINFO="/Gw /GS- /O2 /Ob2 /DNDEBUG /utf-8" ^
 +	-DCMAKE_C_FLAGS_RELWITHDEBINFO="/Gw /GS- /O2 /Ob2 /DNDEBUG /utf-8" ^
 +	-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO="/DEBUG /INCREMENTAL:NO /PDBALTPATH:%%25_PDB%%25 /OPT:ICF=3 /OPT:REF" ^
- 	-DVCPKG_ROOT=%MEGA_VCPKGPATH% ^
+ 	-DVCPKG_ROOT="%MEGA_VCPKGPATH%" ^
  	-DCMAKE_PREFIX_PATH=%MEGA_QTPATH% ^
 +	-DCMAKE_C_COMPILER_LAUNCHER=sccache ^
 +	-DCMAKE_CXX_COMPILER_LAUNCHER=sccache ^
@@ -346,8 +346,8 @@ index b3ad269..5e1cc7f 100644
  cd ..
  
  IF "%MEGA_SKIP_32_BIT_BUILD%" == "true" (
-@@ -71,7 +75,7 @@ cmake ^
- 	-DCMAKE_PREFIX_PATH=%MEGA_QTPATH%\..\x86 ^
+@@ -72,7 +76,7 @@ cmake ^
+ 	-DCMAKE_PREFIX_PATH=%MEGA_QTPATH%\..\msvc2022_32 ^
  	-S ".." ^
  	-B . ^
 -	|| exit 1 /b
@@ -355,7 +355,7 @@ index b3ad269..5e1cc7f 100644
  cmake ^
  	--build . ^
  	--config RelWithDebInfo ^
-@@ -79,5 +83,5 @@ cmake ^
+@@ -80,5 +84,5 @@ cmake ^
  	--target MEGAupdater ^
  	--target MEGAShellExt ^
  	-j%MEGA_CORES% ^
@@ -363,11 +363,11 @@ index b3ad269..5e1cc7f 100644
 +	|| exit /b 1
  cd ..
 diff --git a/src/MEGASync/CMakeLists.txt b/src/MEGASync/CMakeLists.txt
-index ff87693..12a567f 100644
+index e918640..2e3fca2 100644
 --- a/src/MEGASync/CMakeLists.txt
 +++ b/src/MEGASync/CMakeLists.txt
-@@ -156,6 +156,10 @@ target_link_libraries(MEGAsync
-     Qt5::QuickWidgets
+@@ -187,6 +187,10 @@ target_link_libraries(MEGAsync
+     Qt6::StateMachine
  )
  
 +if (MSVC AND CMAKE_GENERATOR MATCHES "Ninja")
@@ -377,13 +377,8 @@ index ff87693..12a567f 100644
  ## Adjust compilation flags for warnings and errors ##
  target_platform_compile_options(
      TARGET MEGAsync
-@@ -231,4 +235,3 @@ if(TARGET gfxworker)
-         COMMENT "Copying gfxworker for MEGAsync."
-     )
- endif()
--
 diff --git a/src/MEGASync/syncs/control/MegaIgnoreManager.cpp b/src/MEGASync/syncs/control/MegaIgnoreManager.cpp
-index 8cc94cb..200dd7f 100644
+index c6a39b9..d8e6c38 100644
 --- a/src/MEGASync/syncs/control/MegaIgnoreManager.cpp
 +++ b/src/MEGASync/syncs/control/MegaIgnoreManager.cpp
 @@ -1,3 +1,6 @@
