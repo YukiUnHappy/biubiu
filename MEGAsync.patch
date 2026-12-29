@@ -372,14 +372,15 @@ index b6efc63..a03818b 100644
 +	|| exit /b 1
  cd ..
 diff --git a/src/MEGASync/CMakeLists.txt b/src/MEGASync/CMakeLists.txt
-index e918640..2e3fca2 100644
+index e918640..0a5878e 100644
 --- a/src/MEGASync/CMakeLists.txt
 +++ b/src/MEGASync/CMakeLists.txt
-@@ -187,6 +187,10 @@ target_link_libraries(MEGAsync
+@@ -187,6 +187,11 @@ target_link_libraries(MEGAsync
      Qt6::StateMachine
  )
  
-+if (MSVC AND CMAKE_GENERATOR MATCHES "Ninja")
++# Windows SDK 10.0.26100+ C++/WinRT requires linking windowsapp (DesktopManager.cpp)
++if (MSVC)
 +    target_link_libraries(MEGAsync PRIVATE windowsapp)
 +endif()
 +
