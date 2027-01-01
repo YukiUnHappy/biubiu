@@ -311,7 +311,7 @@ index fe8c7e1..5adeed8 100644
  exit /B
  
 diff --git a/production_build.cmd b/production_build.cmd
-index b6efc63..a03818b 100644
+index b6efc63..0239457 100644
 --- a/production_build.cmd
 +++ b/production_build.cmd
 @@ -23,6 +23,7 @@ IF EXIST build-x64-windows-mega (
@@ -331,7 +331,7 @@ index b6efc63..a03818b 100644
 +	-DCMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO=OFF ^
 +	-DCMAKE_CXX_FLAGS_RELWITHDEBINFO="/Gw /GS- /O2 /Ob2 /DNDEBUG /utf-8" ^
 +	-DCMAKE_C_FLAGS_RELWITHDEBINFO="/Gw /GS- /O2 /Ob2 /DNDEBUG /utf-8" ^
-+	-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO="/DEBUG /INCREMENTAL:NO /PDBALTPATH:%%25_PDB%%25 /OPT:ICF=3 /OPT:REF" ^
++	-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO="/DEBUG /INCREMENTAL:NO /OPT:ICF=3 /OPT:REF /LTCG" ^
  	-DVCPKG_ROOT="%MEGA_VCPKGPATH%" ^
  	-DCMAKE_PREFIX_PATH=%MEGA_QTPATH% ^
 +	-DCMAKE_C_COMPILER_LAUNCHER=sccache ^
@@ -355,35 +355,33 @@ index b6efc63..a03818b 100644
  cd ..
  
  IF "%MEGA_SKIP_32_BIT_BUILD%" == "true" (
-@@ -72,7 +78,7 @@ cmake ^
- 	-DCMAKE_PREFIX_PATH=%MEGA_QTPATH%\..\msvc2022_32 ^
- 	-S ".." ^
- 	-B . ^
--	|| exit 1 /b
-+	|| exit /b 1
- cmake ^
- 	--build . ^
- 	--config RelWithDebInfo ^
-@@ -80,5 +86,5 @@ cmake ^
- 	--target MEGAupdater ^
- 	--target MEGAShellExt ^
- 	-j%MEGA_CORES% ^
--	|| exit 1 /b
-+	|| exit /b 1
- cd ..
 diff --git a/src/MEGASync/CMakeLists.txt b/src/MEGASync/CMakeLists.txt
-index e918640..0a5878e 100644
+index e918640..5f123da 100644
 --- a/src/MEGASync/CMakeLists.txt
 +++ b/src/MEGASync/CMakeLists.txt
-@@ -187,6 +187,11 @@ target_link_libraries(MEGAsync
+@@ -187,6 +187,12 @@ target_link_libraries(MEGAsync
      Qt6::StateMachine
  )
  
 +# Windows SDK 10.0.26100+ C++/WinRT requires linking windowsapp (DesktopManager.cpp)
 +if (MSVC)
 +    target_link_libraries(MEGAsync PRIVATE windowsapp)
++    target_link_options(MEGAsync PRIVATE "$<$<CONFIG:RelWithDebInfo>:/PDBALTPATH:$<TARGET_PDB_FILE_NAME:MEGAsync>>")
 +endif()
 +
  ## Adjust compilation flags for warnings and errors ##
  target_platform_compile_options(
      TARGET MEGAsync
+diff --git a/src/MEGASync/gui/ChangeLogDialog.cpp b/src/MEGASync/gui/ChangeLogDialog.cpp
+index 0e0bcbd..3f7d934 100644
+--- a/src/MEGASync/gui/ChangeLogDialog.cpp
++++ b/src/MEGASync/gui/ChangeLogDialog.cpp
+@@ -52,7 +52,7 @@ ChangeLogDialog::ChangeLogDialog(QString version, QString SDKversion, QString ch
+     ui->tChangelog->document()->setDocumentMargin(16.0);
+     ui->labelArchitecture->setText(getArchitectureString());
+     ui->lVersion->setText(version);
+-    ui->lSDKVersion->setText(QString::fromLatin1(" (") + SDKversion + QString::fromLatin1(")"));
++    ui->lSDKVersion->setText(QString::fromLatin1(" (") + SDKversion + QString::fromLatin1(") ") + QChar(0x2022) + QStringLiteral(" Patched"));
+     setChangeLogNotes(changeLog);
+ }
+ 

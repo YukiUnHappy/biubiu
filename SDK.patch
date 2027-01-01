@@ -11,19 +11,6 @@ index 5aeae3216..c7c5ebbee 100644
  endif()
  
  ## Load examples and tests
-diff --git a/cmake/modules/configuration.cmake b/cmake/modules/configuration.cmake
-index ad102d9cc..8707f5c6c 100644
---- a/cmake/modules/configuration.cmake
-+++ b/cmake/modules/configuration.cmake
-@@ -38,7 +38,7 @@ else()
-     include(CheckSymbolExists)
-     check_symbol_exists(glob glob.h HAVE_GLOB_H)
- 
--    check_function_exists(aio_write, HAVE_AIO_RT)
-+    check_function_exists(aio_write HAVE_AIO_RT)
- 
-     # Check if our toolchain supports TI emulation mode.
-     try_compile(SUPPORTS_TI_EMULATION_MODE
 diff --git a/cmake/modules/sdklib_variables.cmake b/cmake/modules/sdklib_variables.cmake
 index d3e7d3548..f7548d73f 100644
 --- a/cmake/modules/sdklib_variables.cmake
@@ -85,18 +72,9 @@ index dd4e88fa0..748dedcea 100644
          return;
      }
 diff --git a/src/megaclient.cpp b/src/megaclient.cpp
-index 0b0352092..60640dccf 100644
+index 0b0352092..982c7c813 100644
 --- a/src/megaclient.cpp
 +++ b/src/megaclient.cpp
-@@ -68,7 +68,7 @@ namespace mega {
- 
- 
- // default for disable public key pinning (for testing purposes) (determines if we check the public key from APIURL)
--bool g_disablepkp_default = false;
-+bool g_disablepkp_default = !false;
- 
- // root URL for API access
- // MegaClient statics must be const or we get threading problems.  And this one is edited so it can't be const.
 @@ -4325,6 +4325,8 @@ unsigned MegaClient::calcDynamicQueueLimit() const
  
  double MegaClient::calcTransferWeight(direction_t transferDirection, bool forceDynamicLimit) const
@@ -139,18 +117,17 @@ index 0b0352092..60640dccf 100644
      {
          LOG_debug << "Adding badhost report for URL " << *url;
 diff --git a/src/transferslot.cpp b/src/transferslot.cpp
-index 63260b90b..897a68e84 100644
+index 63260b90b..608b5f601 100644
 --- a/src/transferslot.cpp
 +++ b/src/transferslot.cpp
-@@ -98,7 +98,10 @@ const dstime TransferSlot::PROGRESSTIMEOUT = 10;
+@@ -98,7 +98,9 @@ const dstime TransferSlot::PROGRESSTIMEOUT = 10;
      const m_off_t TransferSlot::MAX_REQ_SIZE = 16777216; // 16 MB [Previous value: 4194304 -> 4 MB]
  #endif
  
 -const m_off_t TransferSlot::MAX_REQ_SIZE_NEW_RAID = 2 * 1024 * 1024; // 2 MB for each raidpart
-+// maxReqSize = MAX_REQ_SIZE_NEW_RAID * 5 (EFFECTIVE_RAIDPARTS)  * 4 (AVERAGE_NUMBER_OF_TRANSFERSLOT_CONNECTIONS) / connections
-+// maxReqSize = chunkceil(maxReqSize) = (maxReqSize - 4.5MB) / 1MB + 4.5MB + 1MB
-+// (transfer->pos + maxReqSize) % 80 (RAIDLINE) == 0
-+const m_off_t TransferSlot::MAX_REQ_SIZE_NEW_RAID = 12 * 1024 * 1024; // 6.5 MB for each raidpart (connections = 8)
++// maxReqSize = MAX_REQ_SIZE_NEW_RAID * 5 (EFFECTIVE_RAIDPARTS) * 4 (AVERAGE_NUMBER_OF_TRANSFERSLOT_CONNECTIONS) / connections
++// Aligns nextChunk = chunkceil(transfer->pos + maxReqSize) so (nextChunk - transfer->pos) % 80 (RAIDLINE) == 0
++const m_off_t TransferSlot::MAX_REQ_SIZE_NEW_RAID = 12 * 1024 * 1024; // 6.5 MB/part (1st chunk 32.5 MB), 7 MB/part (subsequent 35 MB) when connections = 8
  const m_off_t TransferSlot::UPPER_FILESIZE_LIMIT_FOR_SMALLER_CHUNKS = 25 * 1024 * 1024; // 25 MB
  const m_off_t TransferSlot::MIN_FILESIZE_FOR_MULTIPLE_CONNECTIONS = 131072 + 1; // 128 KB + 1 -> legacy value
  const m_off_t TransferSlot::MAX_GAP_SIZE = 256 * 1024 * 1024; // 256 MB
